@@ -340,3 +340,145 @@ dialog[data-closing=true]::backdrop {animation:backdrop-out 140ms ease both}
 .reference-photos figcaption {padding:7px 9px;color:var(--muted);font-size:12px}
 .reference-link,.reference-credit {display:flex;width:fit-content;align-items:center;gap:5px;min-height:44px;font-size:13px;color:var(--accent)}
 .reference-credit {font-size:11px;color:var(--muted)}
+
+.login-shell {
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(390px,1fr);
+  width:min(calc(100% - 48px),1080px);
+  min-height:590px;
+  margin:clamp(32px,9vh,112px) auto;
+  border:1px solid var(--border);
+  border-radius:25px;
+  overflow:hidden;
+  background:var(--surface);
+  box-shadow:0 28px 86px #0005;
+}
+.login-scene {
+  min-width:0;
+  background:linear-gradient(160deg,#10120e0d 35%,#10120eb0),url('/training.webp') 74% center/cover;
+}
+.login-panel {
+  display:grid;
+  align-items:center;
+  justify-items:center;
+  min-width:0;
+  padding:46px 38px;
+  border-left:1px solid var(--border);
+  background:radial-gradient(ellipse at 50% -15%,#d2efa60d,transparent 67%),var(--surface);
+}
+.login-content {width:min(100%,360px)}
+.login-heading {text-align:center;margin:0 0 32px}
+.login-brand {display:inline-flex;justify-content:center;margin-bottom:24px}
+.login-brand img {width:38px;height:38px}
+.login-heading h1 {font-size:clamp(41px,5vw,52px);letter-spacing:-.055em;margin:0 0 10px}
+.login-heading p {font-size:15px}
+.login-form label,.login-field {width:100%}
+.login-password-field {display:grid;gap:7px}
+.login-field {display:flex;align-items:center;position:relative}
+.login-field>svg {
+  position:absolute;left:14px;pointer-events:none;color:var(--muted);
+}
+.login-field input {
+  min-height:50px;
+  padding-left:42px;
+  border-radius:11px;
+  background:var(--bg);
+}
+.login-field input:focus-visible {outline-offset:2px}
+.login-password-field input {padding-right:48px}
+.login-password-toggle {position:absolute;right:3px}
+.login-submit {
+  position:relative;
+  width:100%;
+  min-height:50px;
+  margin-top:4px;
+  border-radius:11px;
+  padding-inline:42px;
+}
+.login-submit svg {position:absolute;right:16px}
+.login-form .error {margin-bottom:0}
+.login-alternatives {
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+  gap:0 12px;margin-top:23px;padding-top:9px;border-top:1px solid var(--line);
+  text-align:center;
+}
+.login-alternatives :is(button,a) {
+  display:inline-flex;justify-content:center;align-items:center;gap:5px;
+  min-height:44px;padding-inline:5px;border-radius:6px;font-size:13px;font-weight:530;color:var(--muted);
+}
+.login-alternatives a {color:var(--accent)}
+.login-alternatives :is(button,a):hover {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:740px) {
+  .login-shell {grid-template-columns:minmax(0,1fr);width:min(calc(100% - 28px),460px);min-height:0;margin:16px auto 24px;border-radius:19px}
+  .login-scene {height:clamp(105px,29vw,155px);background-position:76% 52%}
+  .login-panel {border-left:0;border-top:1px solid var(--border);padding:26px clamp(20px,6vw,32px) 19px}
+  .login-heading {margin-bottom:24px}
+  .login-brand {margin-bottom:14px}
+  .login-alternatives {margin-top:18px}
+}
+@media(max-width:360px) {
+  .login-alternatives {flex-direction:column}
+}
+
+.progress-switch {
+  display:grid;grid-template-columns:repeat(3,1fr);align-self:start;width:min(100%,410px);
+  padding:4px;border:1px solid var(--border);border-radius:14px;background:var(--surface)
+}
+.progress-switch button {min-height:44px;padding:6px 10px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:550}
+.progress-switch button[aria-pressed=true] {background:var(--tint);color:var(--accent)}
+.progress-overview {display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:start;gap:18px}
+.progress-date,.calendar-key,.session-result time,.session-result p {color:var(--muted);font-size:13px}
+.progress-date {margin-top:4px}
+.week-summary {display:grid;grid-template-columns:1fr 1fr 1.35fr;margin:18px 0 16px}
+.week-summary div {display:flex;flex-direction:column-reverse;border-left:1px solid var(--line);padding-inline:12px;min-width:0}
+.week-summary div:first-child {border:0;padding-left:0}
+.week-summary dt,.weekly-set-chart span {font-size:12px;color:var(--muted)}
+.week-summary dd {font-size:clamp(22px,3.2vw,34px);font-weight:560;line-height:1.18;letter-spacing:-.055em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.weekly-set-chart {display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:12px 4px;background:var(--bg);border-radius:12px;text-align:center}
+.weekly-set-chart small {font-size:11px;font-variant-numeric:tabular-nums}
+.set-track {position:relative;height:37px;width:min(32%,14px);background:var(--inset);margin:5px auto;border-radius:4px;overflow:hidden}
+.set-track i {position:absolute;inset:auto 0 0;background:var(--accent);border-radius:4px}
+.progress-breakdown {border-top:1px solid var(--line);margin-top:14px}
+.muscle-row {display:grid;grid-template-columns:minmax(90px,1fr) 1fr 3ch;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.muscle-row i {height:4px;background:var(--accent);border-radius:5px}.muscle-row b {text-align:right}
+.progress-detail {width:min(100%,610px)}
+.calendar-heading,.calendar-heading>div,.calendar-key {display:flex;align-items:center}
+.calendar-heading {margin-top:12px;justify-content:space-between}
+.calendar-heading h3 {letter-spacing:-.035em}
+.history-calendar {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.calendar-weekday {padding:4px 0;font-size:11px;color:var(--muted)}
+.history-calendar button {position:relative;min-height:44px;font-size:14px;font-variant-numeric:tabular-nums;border-radius:10px}
+.history-calendar button[aria-pressed=true] {color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.history-calendar button i,.calendar-key i {width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.history-calendar button i {position:absolute;bottom:5px;left:calc(50% - 2px)}
+.calendar-key {gap:6px;margin:8px 0 13px;font-size:11px}
+.session-result {padding:16px;border-radius:12px;background:var(--inset)}
+.session-result h3 {margin-top:4px;letter-spacing:-.025em}
+.session-result .quiet-btn {margin-top:12px}
+.record-book {
+  width:min(100%,740px);padding:clamp(16px,4vw,38px);
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)
+}
+.record-heading {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}
+.record-heading h2 {
+  font:italic 400 clamp(30px,5vw,44px)/1.12 Georgia,'Times New Roman',serif;
+  letter-spacing:-.055em
+}
+.record-heading>span {font-size:12px;color:var(--muted);white-space:nowrap}
+.record-session+.record-session {margin-top:22px}
+.record-dateline {display:flex;gap:12px;align-items:center;margin-bottom:3px}
+.record-dateline time {font-size:12px;font-weight:550;color:var(--accent)}
+.record-dateline::after {content:'';height:1px;background:var(--line);flex:1}
+.record-row {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:clamp(12px,4vw,30px);min-height:46px;width:100%;padding:9px 0;text-align:left;border-radius:4px
+}
+.record-name {font-size:15px;line-height:1.4;font-weight:480;overflow-wrap:anywhere}
+.record-set {font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.record-set b {font-size:16px;font-weight:580;color:var(--text)}
+.record-set>span:not(.sr-only) {padding-inline:2px}
+@media(hover:hover){.record-row:hover .record-name {text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:740px){
+  .progress-overview {grid-template-columns:minmax(0,1fr);gap:14px}
+  .progress-switch {width:100%}
+}

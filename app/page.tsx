@@ -1,5 +1,5 @@
-import Journal from './journal';
+import AccountGate from './account-gate';
 
 export default function Page() {
-  return <Journal/>;
+  return <AccountGate/>;
 }

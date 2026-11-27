@@ -35,14 +35,26 @@ Exercise order, set counts, rep ranges and conditional alternatives come from th
 - Plan edits apply to the selected weekday from the selected date. A session keeps a snapshot when its first entry is recorded. Existing records can still be corrected.
 - Monday reviews summarize the previous complete calendar week. All current insights are calculated locally.
 
+## Sign-in
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and rebuild to enable sign-in. Manage email/password accounts in Supabase **Authentication → Users**. FORGE signs in existing accounts.
+
+**Continue on this device** opens the journal that existed before sign-in. The demo uses its own sample records.
+
+## Supabase journal data
+
+Run `supabase/migrations/20261127000300_forge_journals.sql` once in the Supabase SQL Editor. Signed-in journals save automatically to the account's private `forge_journals` row. The `forge_daily_log` view shows dates, creatine and protein check-ins, body weight, and workout sets in the Table Editor. FORGE computes streaks from the dated entries.
+
+FORGE keeps local entries available while offline and retries saving when the connection returns. Use **Settings → Import device journal** after sign-in to add entries previously saved through **Continue on this device**.
+
 ## Integration roadmap and cost boundary
 
-The current app runs entirely on the user's device and localhost. The variables in `.env.example` are reserved for later integration. Adding keys alone does not enable a service.
+
+Gemini and hosting variables in `.env.example` are reserved for future integrations.
 
 1. Extend local analytics with strength trends, progression suggestions, achievement history, measurements, private progress photos and comparisons.
-2. Add opt-in Supabase Free authentication, private storage and synchronization. Use per-user row-level access controls, conflict-aware sync and a local retry queue.
-3. Add server-only Gemini free-tier weekly commentary and monthly reports on opt-in summary statistics. Cache one report per user and period. Preserve the statistical review on quota or service failure.
-4. Optional personal hosting on Vercel Hobby, a Monday scheduled job, reminders and calendar integration. Verify free-tier eligibility and quotas before connecting. Keep paid billing disabled. No accounts or deployments are provisioned by this project.
+2. Add server-only Gemini free-tier weekly commentary and monthly reports on opt-in summary statistics. Cache one report per user and period. Preserve the statistical review on quota or service failure.
+3. Optional personal hosting on Vercel Hobby, a Monday scheduled job, reminders and calendar integration. Verify free-tier eligibility and quotas before connecting. Keep paid billing disabled. No accounts or deployments are provisioned by this project.
 
 Never expose Gemini, Supabase secret keys or the cron secret through public environment variables.
 
