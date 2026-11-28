@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Activity, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronLeft, ChevronRight, Scale, Dumbbell, Flame, FlaskConical, LockKeyhole, LogIn, LogOut, Moon, Plus, Settings2, Sparkles, Sun, Target, Wheat } from 'lucide-react';
+import { Activity, Bell, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronLeft, ChevronRight, Scale, Dumbbell, Flame, FlaskConical, LockKeyhole, LogIn, LogOut, Moon, Plus, Settings2, Sparkles, Sun, Target, Wheat } from 'lucide-react';
 import { demoDate } from '../lib/demo';
 import { readDeviceJournal, useJournal, type Update } from '../lib/storage';
 import { mergeJournal, sameValue } from '../lib/account-journal';
@@ -8,6 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { complete, daysBetween, exerciseDone, format, localDate, monday, nextTraining, planAt, shift, streak, type State } from '../lib/model';
 import { Modal, PlanEditor, Workout } from './components';
 import { Coach, shortDate } from './insights';
+import { detach, ReminderAction, ReminderSettings, useReminders } from './reminders';
 import { Progress } from './progress';
 import { BodyWeightForm, SetForm } from './logging';
 import type { Plan } from '../lib/plan';
@@ -89,11 +90,17 @@ export default function Journal({demo=false,account,onSignIn,onSignOut}:{
 }){
   const {state:s,update,error,saving,cloudStatus,cloudError}=useJournal(demo,account?.id,account?.client);
   const [now,setNow]=useState(''),[date,setDate]=useState(''),[tab,setTab]=useState<Tab>(demo?'Workout':'Today');
-  const [modal,setModal]=useState<'plan'|'habit'|'settings'|'weight'|'set'|null>(null);
+  const [modal,setModal]=useState<'plan'|'habit'|'settings'|'notifications'|'weight'|'set'|null>(null);
   const [notice,setNotice]=useState('');
   const [signingOut,setSigningOut]=useState(false);
   const [importing,setImporting]=useState(false);
   const [accountError,setAccountError]=useState('');
+  const journalKey=demo?'demo-v1':account?'account-v1:'+account.id:'v1';
+  const [workoutEntry,setWorkoutEntry]=useState(0);
+  const reminders=useReminders(journalKey,s,async()=>account?(await account.client.auth.getSession()).data.session?.access_token:undefined,(alert,action)=>{
+    setDate(alert.day);setTab(action==='weigh'?'Today':'Workout');setWorkoutEntry(v=>v+1);
+    setModal(action==='weigh'?'weight':alert.kind==='ready'?'set':null);window.scrollTo({top:0});
+  });
   useEffect(()=>{if(!notice)return;const id=setTimeout(()=>setNotice(''),3500);return()=>clearTimeout(id)},[notice]);
   useEffect(()=>{
     const currentDate = () => demo ? demoDate(localDate()) : localDate();
@@ -137,7 +144,7 @@ export default function Journal({demo=false,account,onSignIn,onSignOut}:{
     {error&&<p className="error" role="alert">{error}</p>}
     {account&&cloudError&&<p className="error" role="status">{cloudError}</p>}
     <div key={tab} className="tab-content">{tab==='Today'?<div className="stack"><Streaks s={s} date={asOf}/><div className="dashboard"><div className="main-col"><Hero {...{s,date,plan,now}} open={view} weight={()=>setModal('weight')} logSet={()=>setModal('set')}/><Habits {...{s,date,update,future}} add={()=>setModal('habit')}/></div><aside><Week {...{s,date,now}} pick={setDate} edit={()=>setModal('plan')}/></aside></div></div>:
-    tab==='Workout'?<div className="dashboard"><Workout {...{s,date,plan,update,future}} logSet={()=>setModal('set')} edit={()=>setModal('plan')}/><aside><Week {...{s,date,now}} pick={setDate} edit={()=>setModal('plan')}/></aside></div>:
+    tab==='Workout'?<div className="dashboard"><Workout key={workoutEntry} {...{s,date,plan,update,future,journalKey}} logSet={()=>setModal('set')} edit={()=>setModal('plan')}/><aside><Week {...{s,date,now}} pick={setDate} edit={()=>setModal('plan')}/></aside></div>:
     tab==='Progress'?<Progress s={s} date={asOf} view={view} log={()=>setModal('weight')}/>:<Coach s={s} date={asOf}/>}</div>
     <footer><span><LockKeyhole size={13}/>{savedLabel}</span><span><Activity size={14}/>Day {Math.max(0,daysBetween(s.start,asOf)+1)} of your journey</span></footer></main>
     <nav className="mobile-nav" aria-label="Mobile main">{nav}</nav>
@@ -146,12 +153,14 @@ export default function Journal({demo=false,account,onSignIn,onSignOut}:{
     {modal==='set'&&<SetForm {...{s,date,now,update}} confirm={setNotice} close={()=>setModal(null)}/>}
     {modal==='habit'&&<AddHabit {...{s,date,update}} close={()=>setModal(null)}/>}
     {modal==='plan'&&<PlanEditor {...{s,date,update}} close={()=>setModal(null)}/>}
-    {modal==='settings'&&<Modal title="Journal settings" close={()=>setModal(null)}><div className="form-stack"><label>Journey start date<input type="date" value={s.start} max={now} onChange={ev=>{const start=ev.target.value;if(start && start<=now)update(old=>({...old,start}))}}/></label>{account&&<div className="form-stack"><p className="muted">{account.email}</p>
+    <ReminderAction r={reminders}/>
+    {modal==='notifications'&&<ReminderSettings r={reminders} close={()=>setModal(null)}/>}
+    {modal==='settings'&&<Modal title="Journal settings" close={()=>setModal(null)}><div className="form-stack"><button className="quiet-btn" onClick={()=>setModal('notifications')}><Bell size={17}/>Notifications</button><label>Journey start date<input type="date" value={s.start} max={now} onChange={ev=>{const start=ev.target.value;if(start && start<=now)update(old=>({...old,start}))}}/></label>{account&&<div className="form-stack"><p className="muted">{account.email}</p>
       <button className="quiet-btn" disabled={importing} onClick={importDevice}>{importing?'Importing…':'Import device journal'}</button>
       <p className="muted">Add entries from Continue on this device to this account. Your existing account records take precedence.</p>
       <button className="quiet-btn" disabled={signingOut} onClick={async()=>{
         setSigningOut(true);setAccountError('');
-        try {await onSignOut?.();}
+        try {await detach(journalKey);await onSignOut?.();}
         catch {setAccountError('Could not sign out. Please try again.');}
         finally {setSigningOut(false);}
       }}><LogOut size={17}/>{signingOut?'Signing out…':'Sign out'}</button>

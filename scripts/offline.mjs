@@ -10,6 +10,7 @@ const assets=(await files('.next/static')).filter(f=>!f.endsWith('.map')).map(f=
 const referencePhotos=(await files('public/exercises')).filter(f=>f.endsWith('.webp')).map(f=>f.slice('public'.length));
 const urls=['/','/demo','/training.webp','/icon-192.png','/icon-512.png','/mark.svg','/manifest.webmanifest',...assets,...referencePhotos];
 await writeFile('public/sw.js',`
+importScripts('/reminders-worker.js');
 const NAME='forge-shell-'+${JSON.stringify(build)};
 const FILES=${JSON.stringify(urls)};
 self.addEventListener('install',event=>{event.waitUntil(caches.open(NAME).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));});

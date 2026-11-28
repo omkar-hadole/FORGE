@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { ArrowRight, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import Journal from './journal';
+import {device} from '../lib/reminders/device';
 
 const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -24,6 +25,11 @@ export default function AccountGate() {
     return ()=>subscription.unsubscribe();
   },[]);
 
+  useEffect(()=>{
+    if(user===null && location.hash.startsWith('#notification=')){
+      void device().then(d=>{if(d?.enabled&&d.key==='v1')setLocal(true)});
+    }
+  },[user]);
   if (!configured) return <Journal/>;
   if (user) return <Journal key={user.id} account={{id:user.id,email:user.email,client:authClient!}} onSignOut={async()=>{
     const {error}=await authClient!.auth.signOut({scope:'local'});

@@ -5,3 +5,6 @@ node_modules/
 *.tsbuildinfo
 .DS_Store
 public/sw.js
+
+.forge-push/
+public/reminders-worker.js

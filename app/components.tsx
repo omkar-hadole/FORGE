@@ -142,19 +142,22 @@ export function ExerciseLog({s,date,e,session,update,future,open,toggle}:{s:Stat
       <button className={'check '+(set.done?'on':'')} aria-label={'Mark '+e.name+' set '+(i+1)+' done'} disabled={future} aria-pressed={set.done} onClick={()=>patch(i,{done:!set.done})}>{set.done&&<Check size={16}/>}</button>
     </div>)}<ExerciseReferenceButton exercise={e}/></div></DisclosureBody></article>;
 }
-export function Workout({s,date,plan,update,future,edit,logSet}:{s:State;date:string;plan:Plan;update:Update;future:boolean;edit:()=>void;logSet:()=>void}){
+export function Workout({s,date,plan,update,future,edit,logSet,journalKey}:{journalKey:string;s:State;date:string;plan:Plan;update:Update;future:boolean;edit:()=>void;logSet:()=>void}){
   const session=s.sessions[date], total=plan.exercises.length, count=plan.exercises.filter(e=>exerciseDone(session,e)).length;
+  const next=plan.exercises.find(e=>!exerciseDone(session,e));
+  const nextSets=next?setsFor(session,next):[];
+  const timerBody=next?next.name+' · Set '+(nextSets.findIndex(set=>!set.done)+1)+' of '+nextSets.length:'Workout complete';
   return <section className="panel workout-panel"><div className="section-head"><div className="kicker"><Dumbbell size={15}/>Session plan</div><button onClick={edit} className="quiet-btn"><Pencil size={14}/>Edit plan</button></div>
     <h2 className="large">{plan.name}</h2><p className="muted">{total?total+' exercises · '+plan.minutes+' min · '+count+'/'+total+' complete':'Scheduled rest. Your workout streak carries over.'}</p>
     {!future&&<button className="primary log-set" onClick={logSet}><Plus size={17}/>{total?'Log a set':'Log a previous set'}</button>}
     {plan.note&&<p className="plan-note">{plan.note}</p>}{future&&total>0&&<p className="plan-note">Preview · Logging opens on the session date.</p>}
-    {total>0&&<><progress max={total} value={count} aria-label="Workout completion"/><RestTimer/>
+    {total>0&&<><progress max={total} value={count} aria-label="Workout completion"/>{!future&&<RestTimer key={date} journalKey={journalKey} date={date} body={timerBody}/>}
     <ExerciseList key={date} {...{s,date,plan,session,update,future}}/></>}</section>;
 }
 
 
 function ExerciseList({s,date,plan,session,update,future}:{s:State;date:string;plan:Plan;session?:Session;update:Update;future:boolean}){
-  const [selected,setSelected]=useState<string|null>(plan.exercises[0]?.id ?? null);
+  const [selected,setSelected]=useState<string|null>(plan.exercises.find(e=>!exerciseDone(session,e))?.id ?? plan.exercises[0]?.id ?? null);
   return <div className="exercise-list">{plan.exercises.map(e=><ExerciseLog
     key={e.id} {...{s,date,e,session,update,future}} open={selected===e.id}
     toggle={()=>setSelected(current=>current===e.id?null:e.id)}

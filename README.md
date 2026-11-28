@@ -54,10 +54,28 @@ Gemini and hosting variables in `.env.example` are reserved for future integrati
 
 1. Extend local analytics with strength trends, progression suggestions, achievement history, measurements, private progress photos and comparisons.
 2. Add server-only Gemini free-tier weekly commentary and monthly reports on opt-in summary statistics. Cache one report per user and period. Preserve the statistical review on quota or service failure.
-3. Optional personal hosting on Vercel Hobby, a Monday scheduled job, reminders and calendar integration. Verify free-tier eligibility and quotas before connecting. Keep paid billing disabled. No accounts or deployments are provisioned by this project.
+3. Optional personal hosting on Vercel Hobby, a Monday report job and calendar integration. Verify free-tier eligibility and quotas before connecting. Keep paid billing disabled. No accounts or deployments are provisioned by this project.
 
 Never expose Gemini, Supabase secret keys or the cron secret through public environment variables.
 
 ## Checks
 
 `npm test` covers date boundaries, rest-day streak rules, habit streaks, previous performance, completed-set volume and dated schedule changes. `npm run typecheck` checks TypeScript. The production build generates a service worker scoped to this app and a per-build offline asset cache.
+
+## Device notifications
+
+Use **Settings → Notifications → Enable** in your personal journal. Each browser installation has its own preferences. The demo includes an interactive sample for each notification. Notification buttons depend on the operating system. Tapping the notification opens its controls in FORGE.
+
+The gym reminder follows the editable training schedule in the device's time zone. Creatine and protein buttons record dated check-ins in the same offline journal as Today. Weigh-in reminders open the weight form. Rest notifications preserve the deadline across navigation and reloads. Delivery time depends on the network and the phone's notification settings.
+
+### Local sender
+
+Use Node 22.13 or later. The Next.js server runs the scheduler and generates its Web Push keys automatically. Its private SQLite queue and keys live in the ignored `.forge-push/` directory. Keep the server running and the computer awake for background delivery. Use localhost for desktop testing and an HTTPS origin reachable from the phone for mobile use. On iPhone, add the app to the Home Screen before enabling notifications.
+
+### Vercel Hobby and Supabase
+
+1. Generate a VAPID key pair once with `npx web-push generate-vapid-keys`. Put both keys, a contact URI in `VAPID_SUBJECT`, the Supabase server secret, and a high-entropy `CRON_SECRET` in the server environment. Keep the same keys across deployments.
+2. Apply `supabase/migrations/20261127000400_forge_push.sql` to the project. In Supabase Vault, set `forge_app_url` to the HTTPS origin and `forge_cron_secret` to the same cron secret. Run the app on Node 22.13 or later.
+3. The database checks for due reminders and calls the private dispatcher only when delivery is due. Browser push endpoints and scheduling details stay in the server-only table. The client sends the information needed for scheduling, including the weekly plan, reminder times, and whether today's entries are already logged. Signing out detaches that device.
+
+Hosted enrollment requires a signed-in FORGE account. Localhost supports device-only journals as well. The local and hosted senders use the same scheduling code. The hosted setup uses Supabase Cron and Web Push without a paid notification provider.
